@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="tl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Trading Dashboard Pro V2</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+*{box-sizing:border-box;font-family:Arial,sans-serif}body{margin:0;background:#0f172a;color:#f8fafc}header{padding:18px;background:#020617;text-align:center;border-bottom:1px solid #334155}header h1{margin:0;font-size:25px}header p{margin:6px 0 0;color:#cbd5e1;font-size:14px}.container{max-width:1180px;margin:auto;padding:16px}.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:12px;margin-bottom:16px}.stat,.card{background:#111827;border:1px solid #334155;border-radius:16px}.stat{padding:14px;text-align:center}.stat h3{margin:0;font-size:13px;color:#cbd5e1}.stat div{margin-top:8px;font-size:22px;font-weight:bold;color:#facc15}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}.card{overflow:hidden;margin-bottom:16px}.card-title{background:#1e293b;padding:13px;font-weight:bold;color:#facc15}.card-body{padding:14px}.status{text-align:center;padding:14px;border-radius:14px;font-weight:bold;margin-bottom:12px;font-size:18px;background:#7f1d1d;color:#fecaca}.ready{background:#064e3b!important;color:#bbf7d0!important}.warn{background:#78350f!important;color:#fde68a!important}.progress-wrap{background:#1e293b;border-radius:999px;overflow:hidden;height:12px;margin-bottom:8px}.progress{height:100%;width:0%;background:#22c55e;transition:.3s}.count{text-align:center;font-size:13px;color:#cbd5e1;margin-bottom:12px}label.check{display:flex;gap:10px;align-items:flex-start;padding:9px 0;border-bottom:1px solid #243244;font-size:14px;line-height:1.35}input[type=checkbox]{width:19px;height:19px;accent-color:#22c55e;flex-shrink:0}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.full{grid-column:1/-1}input,select,textarea{width:100%;padding:11px;border-radius:10px;border:1px solid #334155;background:#0f172a;color:#f8fafc;font-size:14px}textarea{min-height:72px;resize:vertical}.buttons{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px}button{padding:12px;border:none;border-radius:12px;font-size:14px;font-weight:bold;cursor:pointer}.save{background:#22c55e;color:#052e16}.download{background:#38bdf8;color:#082f49}.reset{background:#334155;color:white}.clear{background:#ef4444;color:white}.journal-table{width:100%;border-collapse:collapse;font-size:13px}.journal-table th,.journal-table td{border-bottom:1px solid #334155;padding:9px;text-align:left;vertical-align:top}.journal-table th{color:#facc15;background:#1e293b;position:sticky;top:0}.table-wrap{max-height:380px;overflow:auto}.win{color:#86efac;font-weight:bold}.loss{color:#fca5a5;font-weight:bold}.be{color:#93c5fd;font-weight:bold}.review,.note{padding:14px;border-radius:14px;background:#1e293b;color:#cbd5e1;font-size:14px;line-height:1.5;border:1px solid #334155;margin-top:10px}@media(max-width:900px){.grid,.stats,.buttons{grid-template-columns:1fr}.form-grid{grid-template-columns:1fr}.full{grid-column:auto}}
+</style>
+</head>
+<body>
+<header><h1>Trading Dashboard Pro V2</h1><p>Checklist + RR Calculator + Journal + Equity Curve + Mistake Tracker + Daily Rules</p></header>
+<div class="container">
+<div class="stats">
+<div class="stat"><h3>Total Trades</h3><div id="totalTrades">0</div></div>
+<div class="stat"><h3>Win Rate</h3><div id="winRate">0%</div></div>
+<div class="stat"><h3>Total P/L</h3><div id="totalPL">0</div></div>
+<div class="stat"><h3>Avg Checklist</h3><div id="avgChecklist">0%</div></div>
+<div class="stat"><h3>Best Session</h3><div id="bestSession">-</div></div>
+</div>
+<div id="dailyLock" class="status ready">Daily Rules: Ready</div>
+
+<div class="grid">
+<div>
+<div class="card"><div class="card-title">RR Calculator</div><div class="card-body">
+<div class="form-grid"><input id="rrEntry" placeholder="Entry Price"><input id="rrSL" placeholder="Stop Loss"><input id="rrTP" placeholder="Take Profit"><input id="riskAmount" placeholder="Risk Amount ₱/$"></div>
+<div class="review" id="rrOutput">RR will appear here.</div>
+</div></div>
+
+<div class="card"><div class="card-title">Pre-Entry Checklist</div><div class="card-body">
+<div id="status" class="status">❌ NO TRADE</div><div class="progress-wrap"><div id="progress" class="progress"></div></div><div id="count" class="count">0 / 13 checked</div>
+<label class="check"><input type="checkbox" class="checkItem"> Clear trend + key support/resistance</label>
+<label class="check"><input type="checkbox" class="checkItem"> May liquidity sweep / valid setup story</label>
+<label class="check"><input type="checkbox" class="checkItem"> May BOS/CHOCH + displacement</label>
+<label class="check"><input type="checkbox" class="checkItem"> May valid FVG/retest</label>
+<label class="check"><input type="checkbox" class="checkItem"> Hindi late ang entry</label>
+<label class="check"><input type="checkbox" class="checkItem"> May exact SL at TP</label>
+<label class="check"><input type="checkbox" class="checkItem"> Minimum 1:2 RR</label>
+<label class="check"><input type="checkbox" class="checkItem"> Accepted ang possible loss</label>
+<label class="check"><input type="checkbox" class="checkItem"> Calm, walang revenge o FOMO</label>
+<label class="check"><input type="checkbox" class="checkItem"> Hindi naghahabol ng losses</label>
+<label class="check"><input type="checkbox" class="checkItem"> May BE at partial TP plan</label>
+<label class="check"><input type="checkbox" class="checkItem"> Alam kailan invalidated ang trade</label>
+<label class="check"><input type="checkbox" class="checkItem"> Complete lahat bago mag-entry</label>
+<button class="reset" style="width:100%;margin-top:12px" onclick="resetChecklist()">Reset Checklist</button>
+</div></div>
+</div>
+
+<div>
+<div class="card"><div class="card-title">Trade Journal Form</div><div class="card-body">
+<div class="form-grid">
+<input id="pair" placeholder="Pair" value="XAUUSD">
+<select id="direction"><option value="">Direction</option><option>Long</option><option>Short</option></select>
+<input id="entry" placeholder="Entry Price"><input id="sl" placeholder="Stop Loss"><input id="tp" placeholder="Take Profit"><input id="exitPrice" placeholder="Exit Price">
+<select id="session"><option value="">Session</option><option>Asian</option><option>London</option><option>New York</option></select>
+<select id="result"><option value="">Result</option><option>Win</option><option>Loss</option><option>BE</option></select>
+<input id="pl" placeholder="Profit/Loss amount">
+<select id="mistake"><option value="">Mistake</option><option>None</option><option>Early Exit</option><option>FOMO</option><option>Revenge Trade</option><option>Overrisk</option><option>No Confirmation</option><option>Moved SL Wrongly</option><option>Late Entry</option><option>Overhold</option></select>
+<select id="emotion"><option value="">Emotion</option><option>Calm</option><option>Nervous</option><option>FOMO</option><option>Revenge Mode</option><option>Confident</option></select>
+<select id="followedPlan"><option value="">Followed Plan?</option><option>Yes</option><option>No</option><option>Partial</option></select>
+<textarea id="setupNotes" class="full" placeholder="Setup notes"></textarea>
+<textarea id="lesson" class="full" placeholder="Lesson / improvement"></textarea>
+</div>
+<div class="review" id="aiReview">AI-style review will appear here.</div>
+<div class="buttons"><button class="save" onclick="saveTrade()">Save Trade</button><button class="download" onclick="downloadCSV()">Export CSV</button><button class="reset" onclick="clearForm()">Clear Form</button><button class="clear" onclick="clearAllTrades()">Clear All</button></div>
+</div></div>
+</div>
+</div>
+
+<div class="grid">
+<div class="card"><div class="card-title">Equity Curve</div><div class="card-body"><canvas id="equityChart"></canvas></div></div>
+<div class="card"><div class="card-title">Mistake Tracker</div><div class="card-body"><canvas id="mistakeChart"></canvas></div></div>
+</div>
+
+<div class="card"><div class="card-title">Saved Trading Journal</div><div class="table-wrap"><table class="journal-table"><thead><tr><th>Date</th><th>Pair</th><th>Dir</th><th>Session</th><th>Entry</th><th>SL</th><th>TP</th><th>Exit</th><th>RR</th><th>Result</th><th>P/L</th><th>Mistake</th><th>Checklist</th><th>Review</th></tr></thead><tbody id="journalBody"></tbody></table></div></div>
+<div class="note"><b>Daily Rules:</b> Stop kapag 3 trades na today or 2 losses today. Kapag negative day, A+ setup only.</div>
+</div>
+
+<script>
+let equityChart,mistakeChart;const checks=document.querySelectorAll('.checkItem');
+function val(id){return document.getElementById(id).value}
+function updateChecklist(){const total=checks.length,checked=document.querySelectorAll('.checkItem:checked').length,percent=Math.round(checked/total*100);document.getElementById('progress').style.width=percent+'%';document.getElementById('count').textContent=checked+' / '+total+' checked';const s=document.getElementById('status');if(checked===total){s.textContent='✅ READY TO TRADE';s.classList.add('ready')}else{s.textContent='❌ NO TRADE';s.classList.remove('ready')}previewReview()}
+function checklistScore(){const total=checks.length,checked=document.querySelectorAll('.checkItem:checked').length;return{checked,total,percent:Math.round(checked/total*100)}}
+function getTrades(){return JSON.parse(localStorage.getItem('tradingDashboardPro')||'[]')}
+function setTrades(t){localStorage.setItem('tradingDashboardPro',JSON.stringify(t))}
+function calculateRR(){const e=parseFloat(val('rrEntry')||val('entry')),sl=parseFloat(val('rrSL')||val('sl')),tp=parseFloat(val('rrTP')||val('tp')),risk=parseFloat(val('riskAmount')),out=document.getElementById('rrOutput');if(!e||!sl||!tp){out.innerHTML='RR will appear here.';return''}const riskPts=Math.abs(e-sl),rewardPts=Math.abs(tp-e),rr=riskPts?rewardPts/riskPts:0,rewardMoney=risk?risk*rr:0;out.innerHTML='<b>RR:</b> 1:'+rr.toFixed(2)+'<br><b>Risk points:</b> '+riskPts.toFixed(2)+'<br><b>Reward points:</b> '+rewardPts.toFixed(2)+(risk?'<br><b>Potential reward:</b> '+rewardMoney.toFixed(2):'');return rr.toFixed(2)}
+function generateReview(t){let msg=[];if(t.checklistPercent<100)msg.push('Checklist incomplete. Treat as NO TRADE.');else msg.push('Good discipline: complete checklist.');if(t.mistake&&t.mistake!=='None')msg.push('Main mistake: '+t.mistake+'. Review this pattern.');if(t.emotion==='FOMO'||t.emotion==='Revenge Mode')msg.push('Risky emotion detected. Reduce size or skip next trade.');if(t.followedPlan==='No')msg.push('Plan not followed. Focus on execution quality.');if(t.result==='Loss'&&t.followedPlan==='Yes')msg.push('Acceptable loss if the process was followed.');if(t.result==='Win'&&t.followedPlan==='No')msg.push('Win without plan can build bad habits.');if(t.session)msg.push('Session logged: '+t.session+'. Track performance by session.');return msg.join(' ')}
+function previewReview(){const s=checklistScore();document.getElementById('aiReview').textContent=generateReview({checklistPercent:s.percent,mistake:val('mistake'),emotion:val('emotion'),followedPlan:val('followedPlan'),result:val('result'),session:val('session')})}
+function saveTrade(){const s=checklistScore(),rr=calculateRR();const t={date:new Date().toLocaleString(),day:new Date().toLocaleDateString(),pair:val('pair'),direction:val('direction'),entry:val('entry'),sl:val('sl'),tp:val('tp'),exitPrice:val('exitPrice'),session:val('session'),result:val('result'),pl:val('pl'),mistake:val('mistake'),emotion:val('emotion'),followedPlan:val('followedPlan'),checklist:s.checked+'/'+s.total,checklistPercent:s.percent,rr:rr,setupNotes:val('setupNotes').replace(/\n/g,' '),lesson:val('lesson').replace(/\n/g,' ')};t.review=generateReview(t);const trades=getTrades();trades.push(t);setTrades(trades);renderAll();alert('Trade saved.')}
+function renderJournal(){const trades=getTrades(),body=document.getElementById('journalBody');if(!trades.length){body.innerHTML='<tr><td colspan="14">No saved trades yet.</td></tr>';return}body.innerHTML=trades.slice().reverse().map(t=>{let c=t.result==='Win'?'win':t.result==='Loss'?'loss':t.result==='BE'?'be':'';return '<tr><td>'+t.date+'</td><td>'+t.pair+'</td><td>'+t.direction+'</td><td>'+(t.session||'')+'</td><td>'+t.entry+'</td><td>'+t.sl+'</td><td>'+t.tp+'</td><td>'+t.exitPrice+'</td><td>1:'+(t.rr||'')+'</td><td class="'+c+'">'+t.result+'</td><td>'+t.pl+'</td><td>'+(t.mistake||'')+'</td><td>'+t.checklist+' ('+t.checklistPercent+'%)</td><td>'+(t.review||'')+'</td></tr>'}).join('')}
+function updateStats(){const trades=getTrades();document.getElementById('totalTrades').textContent=trades.length;const wins=trades.filter(t=>t.result==='Win').length,losses=trades.filter(t=>t.result==='Loss').length,counted=wins+losses;document.getElementById('winRate').textContent=(counted?Math.round(wins/counted*100):0)+'%';const totalPL=trades.reduce((s,t)=>s+(parseFloat(t.pl)||0),0);document.getElementById('totalPL').textContent=totalPL.toFixed(2);const avg=trades.length?Math.round(trades.reduce((s,t)=>s+(parseFloat(t.checklistPercent)||0),0)/trades.length):0;document.getElementById('avgChecklist').textContent=avg+'%';const sessions={};trades.forEach(t=>{if(t.session)sessions[t.session]=(sessions[t.session]||0)+(parseFloat(t.pl)||0)});const best=Object.entries(sessions).sort((a,b)=>b[1]-a[1])[0];document.getElementById('bestSession').textContent=best?best[0]:'-';updateDailyLock(trades)}
+function updateDailyLock(trades){const today=new Date().toLocaleDateString(),todays=trades.filter(t=>t.day===today),losses=todays.filter(t=>t.result==='Loss').length,pl=todays.reduce((s,t)=>s+(parseFloat(t.pl)||0),0),box=document.getElementById('dailyLock');box.className='status';if(todays.length>=3){box.textContent='🛑 DAILY LOCK: Max 3 trades reached.'}else if(losses>=2){box.textContent='🛑 DAILY LOCK: 2 losses today. Stop trading.'}else if(pl<0&&todays.length>=2){box.textContent='⚠️ WARNING: Negative day. A+ setup only.';box.classList.add('warn')}else{box.textContent='✅ Daily Rules: '+todays.length+'/3 trades today, '+losses+'/2 losses';box.classList.add('ready')}}
+function renderCharts(){const trades=getTrades(),labels=trades.map((t,i)=>i+1);let running=0,equity=trades.map(t=>running+=(parseFloat(t.pl)||0));if(equityChart)equityChart.destroy();equityChart=new Chart(document.getElementById('equityChart'),{type:'line',data:{labels:labels,datasets:[{label:'Equity Curve',data:equity,tension:.25}]},options:{plugins:{legend:{labels:{color:'#fff'}}},scales:{x:{ticks:{color:'#cbd5e1'}},y:{ticks:{color:'#cbd5e1'}}}}});const counts={};trades.forEach(t=>{const m=t.mistake||'Unspecified';counts[m]=(counts[m]||0)+1});if(mistakeChart)mistakeChart.destroy();mistakeChart=new Chart(document.getElementById('mistakeChart'),{type:'bar',data:{labels:Object.keys(counts),datasets:[{label:'Mistakes',data:Object.values(counts)}]},options:{plugins:{legend:{labels:{color:'#fff'}}},scales:{x:{ticks:{color:'#cbd5e1'}},y:{ticks:{color:'#cbd5e1',precision:0}}}}})}
+function renderAll(){renderJournal();updateStats();renderCharts();previewReview()}
+function resetChecklist(){checks.forEach(c=>c.checked=false);updateChecklist()}
+function clearForm(){['direction','entry','sl','tp','exitPrice','session','result','pl','mistake','emotion','followedPlan','setupNotes','lesson','rrEntry','rrSL','rrTP','riskAmount'].forEach(id=>document.getElementById(id).value='');document.getElementById('pair').value='XAUUSD';calculateRR();previewReview()}
+function clearAllTrades(){if(confirm('Burahin lahat ng saved trades?')){localStorage.removeItem('tradingDashboardPro');renderAll()}}
+function downloadCSV(){const trades=getTrades();if(!trades.length){alert('Wala pang saved trade.');return}const headers=['Date','Pair','Direction','Session','Entry','SL','TP','Exit','RR','Result','PL','Mistake','Emotion','FollowedPlan','Checklist','ChecklistPercent','Review','SetupNotes','Lesson'];const rows=trades.map(t=>[t.date,t.pair,t.direction,t.session,t.entry,t.sl,t.tp,t.exitPrice,t.rr,t.result,t.pl,t.mistake,t.emotion,t.followedPlan,t.checklist,t.checklistPercent,t.review,t.setupNotes,t.lesson]);const csv=[headers,...rows].map(r=>r.map(f=>`"${String(f||'').replace(/"/g,'""')}"`).join(',')).join('\n');const blob=new Blob([csv],{type:'text/csv;charset=utf-8;'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download='trading_dashboard_pro_journal.csv';a.click();URL.revokeObjectURL(url)}
+checks.forEach(c=>c.addEventListener('change',updateChecklist));['rrEntry','rrSL','rrTP','riskAmount'].forEach(id=>document.getElementById(id).addEventListener('input',calculateRR));['result','mistake','emotion','followedPlan','session'].forEach(id=>document.getElementById(id).addEventListener('change',previewReview));['entry','sl','tp'].forEach(id=>document.getElementById(id).addEventListener('input',()=>{document.getElementById('rrEntry').value=val('entry');document.getElementById('rrSL').value=val('sl');document.getElementById('rrTP').value=val('tp');calculateRR()}));updateChecklist();renderAll();
+</script>
+</body>
+</html>
